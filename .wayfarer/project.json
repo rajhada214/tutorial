@@ -1,0 +1,8 @@
+{
+  "schema": 2,
+  "jdk": {
+    "name": "openjdk-21",
+    "feature": 21,
+    "vendor": "openjdk"
+  }
+}

@@ -1,0 +1,125 @@
+package com.spring_boot.tutorial.social_media.post
+
+import com.spring_boot.tutorial.exception.ConstraintViolationException
+import com.spring_boot.tutorial.exception.ResourceNotFoundException
+import com.spring_boot.tutorial.social_media.entity.Post
+import com.spring_boot.tutorial.social_media.post.dtos.CreatePost
+import com.spring_boot.tutorial.social_media.post.dtos.PostMapper
+import com.spring_boot.tutorial.social_media.post.dtos.PostResponse
+import com.spring_boot.tutorial.social_media.user.UserMapper
+import com.spring_boot.tutorial.social_media.user.UserRepository
+import com.spring_boot.tutorial.social_media.user.UserResponse
+import com.spring_boot.tutorial.utils.AppUtils
+import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
+
+@Service
+class PostService(
+    private val postRepository: PostRepository,
+    private val userRepository: UserRepository,
+    private val likePostRepository: LikePostRepository
+) {
+    fun createPost(userId: String, req: CreatePost): PostResponse {
+        val isValidUUID = AppUtils.isUUIDValid(userId)
+
+        if (!isValidUUID) {
+            throw ConstraintViolationException("Invalid UUID")
+        }
+
+        val user = userRepository.findById(userId).orElseThrow {
+            ResourceNotFoundException("User does not exist")
+        }
+
+        val post = postRepository.save(
+            Post(
+                user = user,
+                content = req.content,
+            )
+        )
+        val postLikes = likePostRepository.countByPost_Id(post.id!!)
+        return PostMapper.mapPostToResponse(post = post, postLikes)
+    }
+
+    fun updatePost(id: String, req: CreatePost): PostResponse {
+        val isValidUUID = AppUtils.isUUIDValid(id)
+
+        if (!isValidUUID) {
+            throw ConstraintViolationException("Invalid UUID")
+        }
+        val post = postRepository.findById(id).orElseThrow {
+            ResourceNotFoundException("Post does not exist")
+        }
+        post.content = req.content
+        val updatedPost = postRepository.saveAndFlush(post)
+        val postLikes = likePostRepository.countByPost_Id(id)
+        return PostMapper.mapPostToResponse(post = updatedPost, likeCount = postLikes)
+    }
+
+    @Transactional
+    fun getPostById(id: String): PostResponse {
+        val isValidUUID = AppUtils.isUUIDValid(id)
+
+        if (!isValidUUID) {
+            throw ConstraintViolationException("Invalid UUID")
+        }
+
+        val post = postRepository.findById(id).orElseThrow {
+            ResourceNotFoundException("Post does not exist")
+        }
+
+        val postLikes = likePostRepository.countByPost_Id(id)
+        return PostMapper.mapPostToResponse(post = post, likeCount = postLikes)
+    }
+
+    fun getAllPosts(): List<PostResponse> {
+        val posts = postRepository.findAll()
+        if (posts.isEmpty()) return emptyList()
+
+        val postIds = posts.mapNotNull { it.id }
+        val likeCountByPostIds = getLikesByPostIds(postIds)
+
+        return posts.map { post ->
+            val likeCount = likeCountByPostIds[post.id] ?: 0
+            PostMapper.mapPostToResponse(post = post, likeCount = likeCount)
+        }
+    }
+
+    fun getPostsByUserId(userId: String): List<PostResponse> {
+        val isValidUUID = AppUtils.isUUIDValid(userId)
+
+        if (!isValidUUID) {
+            throw ConstraintViolationException("Invalid UUID")
+        }
+        userRepository.findById(userId).orElseThrow {
+            ResourceNotFoundException("User does not found")
+        }
+
+        val posts = postRepository.findByUserId(userId)
+        if (posts.isEmpty()) return emptyList()
+        val postIds = posts.mapNotNull { it.id }
+        val likeCountByPostIds = getLikesByPostIds(postIds)
+
+        return posts.map { post ->
+            val likeCount = likeCountByPostIds[post.id] ?: 0
+            PostMapper.mapPostToResponse(post = post, likeCount = likeCount)
+        }
+    }
+
+    fun getLikesByPostIds(ids: List<String>): Map<String, Int> {
+        return likePostRepository
+            .countLikesByPostIds(ids)
+            .associate { it.postId to it.count }
+    }
+
+    fun getUsersWhoLikedPost(id: String): List<UserResponse> {
+        val isValidUUID = AppUtils.isUUIDValid(id)
+        if (!isValidUUID) {
+            throw ConstraintViolationException("Invalid UUID")
+        }
+        val users = likePostRepository.findUserWhoLikedPost(id)
+        if (users.isEmpty()) return emptyList()
+        return users.map { u ->
+            UserMapper.mapUserToResponse(u)
+        }
+    }
+}
