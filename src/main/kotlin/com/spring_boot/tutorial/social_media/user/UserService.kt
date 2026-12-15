@@ -6,9 +6,8 @@ import com.spring_boot.tutorial.social_media.entity.User
 import com.spring_boot.tutorial.social_media.user.Dto.CreateUserRequest
 import com.spring_boot.tutorial.social_media.user.Dto.UserResponse
 import com.spring_boot.tutorial.social_media.user.mapper.UserMapper
+import com.spring_boot.tutorial.utils.AppUtils
 import org.springframework.stereotype.Service
-import java.util.UUID
-
 
 @Service
 class UserService(
@@ -32,18 +31,13 @@ class UserService(
     }
 
     fun getUserByUserId(id: String): UserResponse {
-        val isInvalidUUID = runCatching {
-            UUID.fromString(id)
-        }.isFailure
-
-        if (isInvalidUUID) {
+        val isValidUUID = AppUtils.isUUIDValid(id)
+        if (!isValidUUID) {
             throw ConstraintViolationException("Invalid UUID")
         }
-
         val user = userRepository.findById(id).orElseThrow {
             ResourceNotFoundException("User does not exist")
         }
-
         return UserMapper.mapUserToResponse(user)
     }
 

@@ -114,6 +114,15 @@ interface LikePostRepository : JpaRepository<PostLike, String> {
         """
     )
     fun findUserWhoLikedPost(postId: String): List<User>
+
+    @Query(
+        """
+            SELECT EXISTS(
+            SELECT 1 FROM PostLike pl WHERE pl.post.id = :postId AND pl.user.id = :userId
+            )
+        """
+    )
+    fun isUserLiked(@Param("postId") postId: String, @Param("userId") userId: String): Boolean
 }
 
 
@@ -132,6 +141,7 @@ class PostLikeMapper {
         }
     }
 }
+
 interface PostLikeCount {
     val postId: String
     val count: Int

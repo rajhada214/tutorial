@@ -116,6 +116,11 @@ class PostService(
         if (!isValidUUID) {
             throw ConstraintViolationException("Invalid UUID")
         }
+        val isPostExists = postRepository.existsById(id)
+
+        if(!isPostExists) {
+            throw ResourceNotFoundException("Post does not exist")
+        }
         val users = likePostRepository.findUserWhoLikedPost(id)
         if (users.isEmpty()) return emptyList()
         return users.map { u ->
