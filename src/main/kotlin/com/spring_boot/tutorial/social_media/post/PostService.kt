@@ -6,9 +6,9 @@ import com.spring_boot.tutorial.social_media.entity.Post
 import com.spring_boot.tutorial.social_media.post.dtos.CreatePost
 import com.spring_boot.tutorial.social_media.post.dtos.PostMapper
 import com.spring_boot.tutorial.social_media.post.dtos.PostResponse
-import com.spring_boot.tutorial.social_media.user.UserMapper
+import com.spring_boot.tutorial.social_media.user.Dto.UserResponse
 import com.spring_boot.tutorial.social_media.user.UserRepository
-import com.spring_boot.tutorial.social_media.user.UserResponse
+import com.spring_boot.tutorial.social_media.user.mapper.UserMapper
 import com.spring_boot.tutorial.utils.AppUtils
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional

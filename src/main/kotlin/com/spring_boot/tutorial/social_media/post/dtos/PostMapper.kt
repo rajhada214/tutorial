@@ -1,7 +1,7 @@
 package com.spring_boot.tutorial.social_media.post.dtos
 
 import com.spring_boot.tutorial.social_media.entity.Post
-import com.spring_boot.tutorial.social_media.user.UserResponse
+import com.spring_boot.tutorial.social_media.user.Dto.UserResponse
 
 class PostMapper {
     companion object {

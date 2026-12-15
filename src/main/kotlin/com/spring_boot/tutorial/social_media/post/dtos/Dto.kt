@@ -1,6 +1,6 @@
 package com.spring_boot.tutorial.social_media.post.dtos
 
-import com.spring_boot.tutorial.social_media.user.UserResponse
+import com.spring_boot.tutorial.social_media.user.Dto.UserResponse
 import java.time.LocalDateTime
 
 data class CreatePost(

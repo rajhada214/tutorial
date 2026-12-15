@@ -4,8 +4,8 @@ import com.spring_boot.tutorial.exception.ConstraintViolationException
 import com.spring_boot.tutorial.exception.ResourceNotFoundException
 import com.spring_boot.tutorial.social_media.entity.PostLike
 import com.spring_boot.tutorial.social_media.entity.User
+import com.spring_boot.tutorial.social_media.user.Dto.UserResponse
 import com.spring_boot.tutorial.social_media.user.UserRepository
-import com.spring_boot.tutorial.social_media.user.UserResponse
 import com.spring_boot.tutorial.utils.AppUtils
 import jakarta.transaction.Transactional
 import org.springframework.data.jpa.repository.JpaRepository
