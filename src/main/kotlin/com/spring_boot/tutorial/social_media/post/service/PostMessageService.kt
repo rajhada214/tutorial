@@ -72,7 +72,7 @@ class PostMessageService(
         if (postsComments.isEmpty()) return emptyList()
 
         val parentIds = postsComments.mapNotNull { it.id }
-
+        if(parentIds.isEmpty()) return emptyList()
         val commentReplyCount = getReplyCommentCountByParentMessageIds(postId, parentIds)
         return postsComments.map { pm ->
             val replyCount = commentReplyCount[pm.id] ?: 0
