@@ -1,4 +1,4 @@
-package com.spring_boot.tutorial.social_media.post
+package com.spring_boot.tutorial.social_media.post.repository
 
 import com.spring_boot.tutorial.social_media.entity.Post
 import org.springframework.data.domain.Page

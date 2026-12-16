@@ -1,4 +1,4 @@
-package com.spring_boot.tutorial.social_media.post
+package com.spring_boot.tutorial.social_media.post.service
 
 import com.spring_boot.tutorial.exception.ConstraintViolationException
 import com.spring_boot.tutorial.exception.ResourceNotFoundException
@@ -6,18 +6,23 @@ import com.spring_boot.tutorial.social_media.entity.Post
 import com.spring_boot.tutorial.social_media.post.dtos.CreatePost
 import com.spring_boot.tutorial.social_media.post.dtos.PostMapper
 import com.spring_boot.tutorial.social_media.post.dtos.PostResponse
+import com.spring_boot.tutorial.social_media.post.repository.LikePostRepository
+import com.spring_boot.tutorial.social_media.post.repository.PostMessageRepository
+import com.spring_boot.tutorial.social_media.post.repository.PostRepository
 import com.spring_boot.tutorial.social_media.user.Dto.UserResponse
 import com.spring_boot.tutorial.social_media.user.UserRepository
 import com.spring_boot.tutorial.social_media.user.mapper.UserMapper
 import com.spring_boot.tutorial.utils.AppUtils
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import kotlin.collections.get
 
 @Service
 class PostService(
     private val postRepository: PostRepository,
     private val userRepository: UserRepository,
-    private val likePostRepository: LikePostRepository
+    private val likePostRepository: LikePostRepository,
+    private val postMessageRepository: PostMessageRepository
 ) {
     fun createPost(userId: String, req: CreatePost): PostResponse {
         val isValidUUID = AppUtils.isUUIDValid(userId)
@@ -55,7 +60,7 @@ class PostService(
         return PostMapper.mapPostToResponse(post = updatedPost, likeCount = postLikes)
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     fun getPostById(id: String): PostResponse {
         val isValidUUID = AppUtils.isUUIDValid(id)
 
@@ -77,10 +82,12 @@ class PostService(
 
         val postIds = posts.mapNotNull { it.id }
         val likeCountByPostIds = getLikesByPostIds(postIds)
+        val commentCountsByPostIds = getCommentCountByPostIds(postIds)
 
         return posts.map { post ->
             val likeCount = likeCountByPostIds[post.id] ?: 0
-            PostMapper.mapPostToResponse(post = post, likeCount = likeCount)
+            val commentCount = commentCountsByPostIds[post.id] ?: 0
+            PostMapper.mapPostToResponse(post = post, likeCount = likeCount, commentCount = commentCount)
         }
     }
 
@@ -98,17 +105,24 @@ class PostService(
         if (posts.isEmpty()) return emptyList()
         val postIds = posts.mapNotNull { it.id }
         val likeCountByPostIds = getLikesByPostIds(postIds)
+        val commentCountByPostIds = getCommentCountByPostIds(postIds)
 
         return posts.map { post ->
             val likeCount = likeCountByPostIds[post.id] ?: 0
-            PostMapper.mapPostToResponse(post = post, likeCount = likeCount)
+            val commentCount = commentCountByPostIds[post.id] ?: 0
+            PostMapper.mapPostToResponse(post = post, likeCount = likeCount, commentCount = commentCount)
         }
     }
 
     fun getLikesByPostIds(ids: List<String>): Map<String, Int> {
         return likePostRepository
             .countLikesByPostIds(ids)
-            .associate { it.postId to it.count }
+            .associate { it.id to it.count }
+    }
+
+    fun getCommentCountByPostIds(ids: List<String>): Map<String, Int> {
+        return postMessageRepository.countPostMessagesByPostIds(ids)
+            .associate { it.id to it.count }
     }
 
     fun getUsersWhoLikedPost(id: String): List<UserResponse> {

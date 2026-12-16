@@ -1,6 +1,10 @@
-package com.spring_boot.tutorial.social_media.post
+package com.spring_boot.tutorial.social_media.post.controller
 
+import com.spring_boot.tutorial.social_media.post.service.PostService
 import com.spring_boot.tutorial.social_media.post.dtos.CreatePost
+import com.spring_boot.tutorial.social_media.post.dtos.CreatePostMessageRequest
+import com.spring_boot.tutorial.social_media.post.service.LikePostService
+import com.spring_boot.tutorial.social_media.post.service.PostMessageService
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
@@ -16,7 +20,8 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/post")
 class PostController(
     private val postService: PostService,
-    private val likePostService: LikePostService
+    private val likePostService: LikePostService,
+    private val postMessageService: PostMessageService
 ) {
     @PostMapping
     fun createPost(
@@ -74,5 +79,30 @@ class PostController(
         @PathVariable postId: String
     ): ResponseEntity<Any> {
         return ResponseEntity.ok(postService.getUsersWhoLikedPost(postId))
+    }
+
+    @PostMapping("/{post_id}/message")
+    fun addPostComment(
+        @PathVariable("post_id") postId: String,
+        @RequestParam("user_id") userId: String,
+        @RequestBody req: CreatePostMessageRequest
+    ): ResponseEntity<Any> {
+        val savedMessage = postMessageService.addPostMessage(userId = userId, postId = postId, postMessage = req)
+        return ResponseEntity(savedMessage, HttpStatus.CREATED)
+    }
+
+    @GetMapping("/{post_id}/messages")
+    fun getPostMessages(
+        @PathVariable("post_id") postId: String,
+    ): ResponseEntity<Any> {
+        return ResponseEntity.ok(postMessageService.getPostMessage(postId = postId))
+    }
+
+    @GetMapping("/{post_id}/replies")
+    fun getPostMessages(
+        @PathVariable("post_id") postId: String,
+        @RequestParam("parent_id") parentId: String,
+    ): ResponseEntity<Any> {
+        return ResponseEntity.ok(postMessageService.getSubMessage(postId = postId, parentId = parentId))
     }
 }

@@ -11,10 +11,3 @@ class Application
 fun main(args: Array<String>) {
     runApplication<Application>(*args)
 }
-
-@RestController
-class GreetingController {
-
-    @GetMapping("/")
-    fun hello() = "Hello from tutorial!"
-}
