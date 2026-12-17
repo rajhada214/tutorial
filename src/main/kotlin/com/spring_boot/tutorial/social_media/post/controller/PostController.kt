@@ -4,6 +4,7 @@ import com.spring_boot.tutorial.social_media.post.service.PostService
 import com.spring_boot.tutorial.social_media.post.dtos.CreatePost
 import com.spring_boot.tutorial.social_media.post.dtos.CreatePostMessageRequest
 import com.spring_boot.tutorial.social_media.post.service.LikePostService
+import com.spring_boot.tutorial.social_media.post.service.PostMessageLikeService
 import com.spring_boot.tutorial.social_media.post.service.PostMessageService
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -21,7 +22,8 @@ import org.springframework.web.bind.annotation.RestController
 class PostController(
     private val postService: PostService,
     private val likePostService: LikePostService,
-    private val postMessageService: PostMessageService
+    private val postMessageService: PostMessageService,
+    private val postMessageLikeService: PostMessageLikeService
 ) {
     @PostMapping
     fun createPost(
@@ -79,6 +81,22 @@ class PostController(
         @PathVariable postId: String
     ): ResponseEntity<Any> {
         return ResponseEntity.ok(postService.getUsersWhoLikedPost(postId))
+    }
+
+    @PatchMapping("/messages/{message_id}/like")
+    fun likePostMessage(
+        @PathVariable("message_id") messageId: String,
+        @RequestParam("user_id") userId: String,
+    ): ResponseEntity<Any> {
+        return ResponseEntity.ok(postMessageLikeService.likePostMessage(messageId, userId))
+    }
+
+    @PatchMapping("/messages/{message_id}/unlike")
+    fun unlikePostMessage(
+        @PathVariable("message_id") messageId: String,
+        @RequestParam("user_id") userId: String,
+    ): ResponseEntity<Any> {
+        return ResponseEntity.ok(postMessageLikeService.unlikePostMessage(messageId, userId))
     }
 
     @PostMapping("/{post_id}/message")
